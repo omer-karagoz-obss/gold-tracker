@@ -1,112 +1,113 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { Moon, Sun, Loader } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { Loader, Moon, Sun, AreaChart, Coins, Wallet, Landmark, PiggyBank, TrendingUp } from 'lucide-react';
-import { GoogleIcon } from './GoogleIcon';
 import { useTheme } from '../context/ThemeContext';
+import { GoogleIcon } from './GoogleIcon';
 
-// Tema Değiştirme Butonu
-function AuthThemeToggle() {
-  const { theme, toggleTheme } = useTheme();
-
-  return (
-    <button
-      onClick={toggleTheme}
-      className="absolute top-6 right-6 p-2 rounded-full bg-gray-200/50 dark:bg-apple-dark-card/50 text-apple-light-text-secondary dark:text-apple-dark-text-secondary hover:bg-gray-200 dark:hover:bg-apple-dark-card transition-colors"
-    >
-      {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
-    </button>
-  );
-}
-
-// Animasyonlu Logo Component'i
-function AnimatedAppIcon() {
-  const iconSize = 48;
-  const iconContainerHeight = 96; // w-24 h-24 -> 6rem = 96px
-
-  // Yeni ikonlarla birlikte daha zengin bir liste
-  const icons = [AreaChart, Coins, Wallet, TrendingUp, Landmark, PiggyBank];
-
-  return (
-    <div 
-      className="w-24 h-24 bg-gradient-to-br from-apple-blue to-teal-400 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-lg relative overflow-hidden"
-      style={{ height: iconContainerHeight }}
-    >
-      <div className="animate-scroll-up">
-        {/* İkon listesini iki kez tekrarlayarak pürüzsüz bir döngü sağlıyoruz */}
-        {[...icons, ...icons].map((Icon, index) => (
-          <div key={index} className="flex items-center justify-center" style={{ height: iconContainerHeight }}>
-            <Icon size={iconSize} className="text-white" />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// Ana Giriş Component'i
 export function Auth() {
+  const { theme, toggleTheme } = useTheme();
   const [loadingGoogle, setLoadingGoogle] = useState(false);
   const [loadingGuest, setLoadingGuest] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleGoogleLogin = async () => {
+    if (!supabase) return;
+    setError(null);
     setLoadingGoogle(true);
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google' });
-    if (error) {
-      console.error('Google ile giriş hatası:', error);
+    const { error: authErr } = await supabase.auth.signInWithOAuth({ provider: 'google' });
+    if (authErr) {
+      setError('Google ile giriş başlatılamadı. Tekrar deneyin.');
       setLoadingGoogle(false);
     }
   };
-  
+
   const handleGuestLogin = async () => {
+    if (!supabase) return;
+    setError(null);
     setLoadingGuest(true);
-    const { error } = await supabase.auth.signInAnonymously();
-    if (error) {
-      console.error('Misafir girişi hatası:', error);
+    const { error: authErr } = await supabase.auth.signInAnonymously();
+    if (authErr) {
+      setError('Misafir girişi şu an kullanılamıyor.');
       setLoadingGuest(false);
     }
   };
 
-  const isLoading = loadingGoogle || loadingGuest;
+  const busy = loadingGoogle || loadingGuest;
 
   return (
-    <div className="min-h-screen bg-apple-light-bg dark:bg-apple-dark-bg flex flex-col items-center justify-center p-4 relative overflow-hidden">
-      <AuthThemeToggle />
-      <div className="w-full max-w-sm text-center">
-        <AnimatedAppIcon />
-        
-        <div className="bg-apple-light-card dark:bg-apple-dark-card rounded-3xl shadow-xl p-8">
-          <h1 className="text-3xl font-bold tracking-tight text-apple-light-text-primary dark:text-apple-dark-text-primary">Kenz'e Hoş Geldin</h1>
-          <p className="text-apple-light-text-secondary dark:text-apple-dark-text-secondary mt-3 mb-8">
-            Varlıklarını kolayca takip etmeye başla.
-          </p>
+    <div className="min-h-[100dvh] bg-canvas flex flex-col items-center justify-center px-5 py-10 relative">
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label="Temayı değiştir"
+        className="pressable-sm fixed right-5 h-10 w-10 rounded-full surface-card flex items-center justify-center text-ink-secondary"
+        style={{ top: 'max(20px, env(safe-area-inset-top, 0px))' }}
+      >
+        {theme === 'light' ? <Moon className="h-[18px] w-[18px]" /> : <Sun className="h-[18px] w-[18px]" />}
+      </button>
 
-          <div className="space-y-4">
-            <button
-              onClick={handleGoogleLogin}
-              disabled={isLoading}
-              className="w-full bg-apple-light-card dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 text-apple-light-text-primary dark:text-apple-dark-text-primary py-3 rounded-xl font-semibold hover:bg-gray-200/50 dark:hover:bg-gray-600 transition-all flex items-center justify-center space-x-3 disabled:opacity-50"
-            >
-              {loadingGoogle ? (
-                <Loader className="animate-spin h-5 w-5" />
-              ) : (
-                <>
-                  <GoogleIcon className="h-5 w-5" />
-                  <span>Google ile Giriş Yap</span>
-                </>
-              )}
-            </button>
-            <button
-              onClick={handleGuestLogin}
-              disabled={isLoading}
-              className="w-full bg-gray-800 dark:bg-gray-700 text-white py-3 rounded-xl font-semibold hover:bg-gray-700 dark:hover:bg-gray-600 transition-all flex items-center justify-center disabled:opacity-50"
-            >
-              {loadingGuest ? (
-                <Loader className="animate-spin h-5 w-5" />
-              ) : (
-                <span>Misafir Olarak Devam Et</span>
-              )}
-            </button>
+      <div className="w-full max-w-sm space-y-6">
+        <div className="flex flex-col items-center text-center">
+          <div className="h-16 w-16 rounded-[20px] hero-treasury flex items-center justify-center mb-5">
+            <svg viewBox="0 0 64 64" className="h-10 w-10" fill="none" aria-hidden="true">
+              <path
+                d="M14 44L22 20H42L50 44H14Z"
+                fill="url(#kenz-ingot)"
+                stroke="#F6DC93"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+              <path d="M22 20L27 30H37L42 20" stroke="#151518" strokeOpacity="0.35" strokeWidth="1.6" />
+              <defs>
+                <linearGradient id="kenz-ingot" x1="16" y1="20" x2="48" y2="44" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#F5D57A" />
+                  <stop offset="0.6" stopColor="#D4A024" />
+                  <stop offset="1" stopColor="#9A6B06" />
+                </linearGradient>
+              </defs>
+            </svg>
           </div>
+          <h1 className="text-[30px] font-bold tracking-[-0.025em] text-ink-primary">Kenz</h1>
+          <p className="text-[15px] text-ink-secondary mt-1.5 max-w-[260px] leading-relaxed">
+            Altın, gümüş ve döviz birikimlerinizi sade ve güncel takip edin.
+          </p>
+        </div>
+
+        <div className="surface-card rounded-3xl p-6 space-y-3">
+          <button
+            type="button"
+            onClick={handleGoogleLogin}
+            disabled={busy}
+            className="w-full py-3.5 px-4 rounded-2xl bg-surface border border-hairline text-ink-primary font-semibold text-[15px] flex items-center justify-center gap-3 pressable hover-surface disabled:opacity-50"
+          >
+            {loadingGoogle ? (
+              <Loader className="h-5 w-5 animate-spin text-bullion" />
+            ) : (
+              <>
+                <GoogleIcon className="h-5 w-5" />
+                <span>Google ile Giriş Yap</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleGuestLogin}
+            disabled={busy}
+            className="w-full py-3.5 px-4 rounded-2xl bg-bullion text-bullion-ink font-semibold text-[15px] flex items-center justify-center pressable hover-accent disabled:opacity-50"
+          >
+            {loadingGuest ? (
+              <Loader className="h-5 w-5 animate-spin" />
+            ) : (
+              <span>Misafir Olarak Devam Et</span>
+            )}
+          </button>
+
+          {error && (
+            <p className="text-[13px] text-loss bg-loss-soft rounded-xl px-3.5 py-2.5 text-center" role="alert">
+              {error}
+            </p>
+          )}
         </div>
       </div>
     </div>

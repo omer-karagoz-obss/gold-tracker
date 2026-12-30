@@ -1,19 +1,25 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { MotionConfig } from 'framer-motion';
 import App from './App.tsx';
 import './index.css';
-import { InvestmentsProvider } from './context/InvestmentsContext.tsx';
-import { PortfoliosProvider } from './context/PortfoliosContext.tsx';
 import { ThemeProvider } from './context/ThemeContext.tsx';
+import { ToastProvider } from './context/ToastContext.tsx';
+import { PricesProvider } from './context/PricesContext.tsx';
+import { StoreProvider } from './context/StoreContext.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider>
-      <InvestmentsProvider>
-        <PortfoliosProvider>
-          <App />
-        </PortfoliosProvider>
-      </InvestmentsProvider>
-    </ThemeProvider>
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <ToastProvider>
+          <PricesProvider>
+            <StoreProvider>
+              <App />
+            </StoreProvider>
+          </PricesProvider>
+        </ToastProvider>
+      </ThemeProvider>
+    </MotionConfig>
   </StrictMode>
 );
