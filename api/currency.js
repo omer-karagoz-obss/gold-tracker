@@ -1,6 +1,6 @@
 export default async function handler(req, res) {
   try {
-    const response = await fetch('https://api.frankfurter.app/latest?from=TRY&to=USD,EUR');
+    const response = await fetch('https://api.frankfurter.app/latest?from=TRY&to=USD,EUR,GBP,CHF');
 
     if (!response.ok) {
       throw new Error(`Frankfurter API Error: ${response.status} ${response.statusText}`);
@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     console.error('Error fetching currency data:', error.message);
     res.status(500).json({
       message: 'Error fetching currency data',
-      details: error.message
+      details: error.message,
     });
   }
 }

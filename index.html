@@ -3,47 +3,47 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-  <meta name="viewport"
-    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-
-  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+  />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#F5F4F0" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0A0A0C" media="(prefers-color-scheme: dark)" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" media="(prefers-color-scheme: light)" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-title" content="Kenz" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 
   <script>
     (function () {
       try {
-        var savedTheme = localStorage.getItem('theme');
+        var pref = localStorage.getItem('kenz_theme_pref') || localStorage.getItem('theme') || 'system';
         var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var theme = savedTheme ? savedTheme : (prefersDark ? 'dark' : 'light');
-
+        var resolved = pref === 'system' ? (prefersDark ? 'dark' : 'light') : pref;
         var html = document.documentElement;
-        var metaThemeColor = document.getElementById('theme-color-meta');
-        var metaStatusBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+        var bg = resolved === 'dark' ? '#0A0A0C' : '#F5F4F0';
 
-        if (theme === 'dark') {
-          html.classList.add('dark');
-          html.style.backgroundColor = '#000000';
-          if (metaThemeColor) metaThemeColor.setAttribute('content', '#000000');
-          if (metaStatusBar) metaStatusBar.setAttribute('content', 'black-translucent');
-        } else {
-          html.classList.remove('dark');
-          html.style.backgroundColor = '#F2F2F7';
-          if (metaThemeColor) metaThemeColor.setAttribute('content', '#F2F2F7');
-          if (metaStatusBar) metaStatusBar.setAttribute('content', 'default');
+        html.classList.toggle('dark', resolved === 'dark');
+        html.style.backgroundColor = bg;
+        html.style.colorScheme = resolved;
+
+        var metas = document.querySelectorAll('meta[name="theme-color"]');
+        metas.forEach(function (m) { m.setAttribute('content', bg); });
+
+        var statusMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+        if (statusMeta) {
+          statusMeta.setAttribute('content', resolved === 'dark' ? 'black-translucent' : 'default');
         }
       } catch (e) {
-        console.error('Theme initialization error:', e);
+        /* ignore theme boot error */
       }
     })();
   </script>
 
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
-
-  <title>Kenz - Yatırım Takibi</title>
+  <title>Kenz — Varlık & Altın Takibi</title>
 </head>
 
 <body>
